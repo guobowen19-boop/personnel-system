@@ -1,0 +1,26 @@
+{
+  "appId": "com.personnel.desktop",
+  "productName": "人员管理系统",
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "dist/**/*",
+    "../web/dist/**/*",
+    "assets/**/*"
+  ],
+  "win": {
+    "target": ["nsis"],
+    "icon": "assets/icon.png"
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "shortcutName": "人员管理系统"
+  },
+  "publish": {
+    "provider": "generic",
+    "url": "https://your-server.com/updates"
+  }
+}

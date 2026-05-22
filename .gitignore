@@ -1,0 +1,31 @@
+node_modules/
+dist/
+.turbo/
+*.log
+.env
+.env.local
+.env.production
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Prisma (keep migrations in git)
+apps/api/prisma/dev.db
+apps/api/prisma/dev.db-journal
+
+# Electron
+apps/desktop/release/
+
+# Capacitor
+apps/mobile/android/
+
+# Uploads (dev)
+uploads/
+
+# Docker
+docker/ssl/

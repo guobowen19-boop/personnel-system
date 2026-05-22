@@ -1,0 +1,132 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String         @id @default(cuid())
+  username     String         @unique
+  passwordHash String
+  role         String         @default("EMPLOYEE")
+  employeeId   String?        @unique
+  employee     Employee?      @relation(fields: [employeeId], references: [id])
+  refreshTokens RefreshToken[]
+  auditLogs    AuditLog[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+}
+
+model Employee {
+  id                        String         @id @default(cuid())
+  name                      String
+  photoUrl                  String?
+  employeeCode              String         @unique
+  departmentId              String
+  department                Department     @relation(fields: [departmentId], references: [id])
+  position                  String
+  email                     String?
+  phone                     String?
+  hireDate                  DateTime
+  status                    String         @default("ACTIVE")
+  fireRank                  String?
+  skillLevel                String?
+  appointedPosition         String?
+  appointmentOrderNo        String?
+  idCardNo                  String?
+  firefighterCertNo         String?
+  birthDate                 DateTime?
+  ethnicity                 String?
+  education                 String?
+  politicalStatus           String?
+  partyJoinDate             DateTime?
+  maritalStatus             String?
+  transferInDate            DateTime?
+  familyInfo                String?
+  enlistLocation            String?
+  nativePlace               String?
+  householdType             String?
+  homeAddress               String?
+  contactInfo               String?
+  resume                    String?
+  serviceYears              Int?
+  professionalYears         Int?
+  collegeYears              Int?
+  unionCardNo               String?
+  rewardsPunishments        String?
+  rewardsPunishmentsOrderNo String?
+  driverLicenseInfo         String?
+  user                      User?
+  attendances               Attendance[]
+  documents                 Document[]
+  createdAt                 DateTime       @default(now())
+  updatedAt                 DateTime       @updatedAt
+}
+
+model Department {
+  id        String       @id @default(cuid())
+  name      String       @unique
+  parentId  String?
+  parent    Department?  @relation("DeptTree", fields: [parentId], references: [id])
+  children  Department[] @relation("DeptTree")
+  employees Employee[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+model Attendance {
+  id         String   @id @default(cuid())
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id])
+  clockIn    DateTime
+  clockOut   DateTime?
+  type       String   @default("NORMAL")
+  location   String?
+  createdAt  DateTime @default(now())
+
+  @@index([employeeId, clockIn])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
+  action     String
+  resource   String
+  resourceId String?
+  detail     String?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Document {
+  id         String   @id @default(cuid())
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id])
+  name       String
+  fileUrl    String
+  mimeType   String
+  sizeBytes  Int
+  createdAt  DateTime @default(now())
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  expiresAt DateTime
+  revoked   Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

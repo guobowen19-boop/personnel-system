@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>消防救援安全员管理系统</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+/* ============================================================
+   1. CSS 自定义属性 & 全局重置
+   ============================================================ */
+:root {
+  --blue-950: #0a1628;
+  --blue-900: #0d1f3c;
+  --blue-800: #002252;
+  --blue-700: #003D7A;
+  --blue-600: #0050a0;
+  --blue-500: #1a6bc0;
+  --blue-400: #4d8fdb;
+
+  --red-900: #6b0f16;
+  --red-700: #8b151e;
+  --red-600: #C41E2A;
+  --red-500: #d9363e;
+  --red-400: #e85d63;
+  --red-100: #fce4e5;
+
+  --gold-900: #8b7300;
+  --gold-700: #b89600;
+  --gold-600: #d4aa00;
+  --gold-500: #FFD100;
+  --gold-400: #ffdb33;
+  --gold-300: #ffe566;
+  --gold-200: #fff0b3;
+
+  --green-500: #10b981;
+  --green-400: #34d399;
+  --green-900: #064e3b;
+
+  --surface-dark: rgba(255,255,255,0.03);
+  --surface-medium: rgba(255,255,255,0.06);
+  --surface-light: rgba(255,255,255,0.10);
+  --border-glass: rgba(255,255,255,0.08);
+  --border-active: rgba(255,255,255,0.16);
+  --text-primary: #e8e8ec;
+  --text-secondary: #9ca3b0;
+  --text-muted: #6b7280;
+  --input-bg: rgba(255,255,255,0.06);
+  --sidebar-w: 260px;
+  --topbar-h: 60px;
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.25s ease;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Helvetica Neue", Helvetica, Arial, "Microsoft Yahei", "Hiragino Sans GB", "Heiti SC", sans-serif;
+  background: var(--blue-950);
+  background-image: radial-gradient(ellipse at 50% 0%, var(--blue-900) 0%, var(--blue-950) 70%);
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+a { color: var(--blue-400); text-decoration: none; }
+a:hover { color: var(--blue-500); }
+
+/* ============================================================
+   2. 玻璃态设计系统
+   ============================================================ */
+.glass-card {
+  background: var(--surface-dark);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.04);
+  transition: all var(--transition-normal);
+}
+.glass-card:hover {
+  background: var(--surface-medium);
+  border-color: var(--border-active);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.glass-card-static {
+  background: var(--surface-dark);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+}
+
+/* ============================================================
+   3. 布局：侧边栏 + 顶栏 + 主内容
+   ============================================================ */
+.app-layout { display: none; min-height: 100vh; }
+.app-layout.active { display: block; }
+
+.sidebar {
+  position: fixed; top: 0; left: 0; width: var(--sidebar-w); height: 100vh;
+  background: linear-gradient(180deg, #002a5c 0%, var(--blue-700) 40%, #002a5c 100%);
+  border-right: 1px solid rgba(255,255,255,0.08);
+  z-index: 200; display: flex; flex-direction: column;
+  overflow-y: auto; overflow-x: hidden;
+}
+.sidebar-logo {
+  padding: 24px 20px 20px; text-align: center;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.sidebar-logo .logo-icon { font-size: 42px; color: var(--gold-500); margin-bottom: 4px; }
+.sidebar-logo .logo-title {
+  font-size: 18px; font-weight: 700;
+  background: linear-gradient(135deg, var(--gold-500), var(--gold-400));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.sidebar-logo .logo-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+.sidebar-nav { flex: 1; padding: 16px 12px; }
+.sidebar-nav .nav-section { font-size: 11px; text-transform: uppercase; color: var(--text-muted); padding: 12px 8px 6px; letter-spacing: 1px; }
+.sidebar-nav .nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; margin-bottom: 2px; border-radius: 10px;
+  color: var(--text-secondary); font-size: 14px; cursor: pointer;
+  transition: all var(--transition-fast); border-left: 3px solid transparent;
+  text-decoration: none;
+}
+.sidebar-nav .nav-item:hover { background: rgba(255,255,255,0.06); color: var(--text-primary); }
+.sidebar-nav .nav-item.active {
+  background: rgba(255,209,0,0.08);
+  color: var(--gold-500);
+  border-left-color: var(--gold-500);
+  font-weight: 600;
+}
+.sidebar-nav .nav-item i { width: 20px; text-align: center; font-size: 16px; }
+
+.sidebar-footer {
+  padding: 12px; border-top: 1px solid rgba(255,255,255,0.08);
+  text-align: center; font-size: 11px; color: var(--text-muted);
+}
+
+.topbar {
+  position: fixed; top: 0; left: var(--sidebar-w); right: 0; height: var(--topbar-h);
+  background: rgba(10,22,40,0.85); backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-glass);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px; z-index: 150;
+}
+.topbar .breadcrumb { font-size: 14px; color: var(--text-secondary); }
+.topbar .breadcrumb span { color: var(--gold-500); font-weight: 600; }
+.topbar .user-area { display: flex; align-items: center; gap: 16px; }
+.topbar .user-badge {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 20px;
+  background: var(--surface-light); font-size: 13px; color: var(--text-primary);
+}
+.topbar .user-badge i { color: var(--gold-500); }
+.topbar .btn-logout {
+  background: none; border: 1px solid var(--border-glass); color: var(--text-muted);
+  padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13px;
+  transition: all var(--transition-fast);
+}
+.topbar .btn-logout:hover { border-color: var(--red-600); color: var(--red-400); }
+
+.main-content {
+  margin-left: var(--sidebar-w); margin-top: var(--topbar-h);
+  padding: 28px; min-height: calc(100vh - var(--topbar-h) - 52px);
+}
+
+/* ============================================================
+   4. 通用组件：按钮、输入框、徽章、模态框、Toast
+   ============================================================ */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 500;
+  cursor: pointer; border: none; transition: all var(--transition-fast);
+  font-family: inherit; text-decoration: none;
+}
+.btn-primary { background: var(--blue-700); color: #fff; box-shadow: 0 2px 8px rgba(0,61,122,0.4); }
+.btn-primary:hover { background: var(--blue-600); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,61,122,0.5); }
+.btn-success { background: var(--green-500); color: #fff; }
+.btn-success:hover { background: var(--green-400); transform: translateY(-1px); }
+.btn-danger { background: var(--red-600); color: #fff; }
+.btn-danger:hover { background: var(--red-500); transform: translateY(-1px); }
+.btn-warning { background: var(--gold-600); color: #1a1a1a; }
+.btn-warning:hover { background: var(--gold-500); }
+.btn-outline {
+  background: transparent; border: 1px solid var(--border-active); color: var(--text-primary);
+}
+.btn-outline:hover { background: var(--surface-light); }
+.btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 6px; }
+.btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 5px; }
+.btn-icon { width: 36px; height: 36px; padding: 0; justify-content: center; border-radius: 8px; }
+
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; }
+.form-input, .form-select {
+  width: 100%; padding: 10px 14px;
+  background: var(--input-bg); border: 1px solid var(--border-glass);
+  border-radius: 10px; color: var(--text-primary); font-size: 14px;
+  font-family: inherit; transition: all var(--transition-fast);
+  outline: none;
+}
+.form-input:focus, .form-select:focus {
+  border-color: var(--blue-400);
+  box-shadow: 0 0 0 3px rgba(77,143,219,0.15);
+}
+.form-select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%239ca3b0'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+.form-select option { background: #1a2a45; color: #e8e8ec; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;
+}
+.badge-red { background: rgba(196,30,42,0.2); color: var(--red-400); }
+.badge-gold { background: rgba(255,209,0,0.15); color: var(--gold-400); }
+.badge-blue { background: rgba(0,61,122,0.3); color: var(--blue-400); }
+.badge-green { background: rgba(16,185,129,0.2); color: var(--green-400); }
+
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: linear-gradient(135deg, #111d33, #152040);
+  border: 1px solid var(--border-glass); border-radius: 16px;
+  width: 90%; max-width: 520px; max-height: 85vh; overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  animation: modalIn 0.25s ease;
+}
+@keyframes modalIn { from { opacity: 0; transform: translateY(-20px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.modal-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 24px; border-bottom: 1px solid var(--border-glass);
+}
+.modal-header h3 { font-size: 16px; color: var(--text-primary); }
+.modal-close { background: none; border: none; color: var(--text-muted); font-size: 22px; cursor: pointer; transition: color var(--transition-fast); }
+.modal-close:hover { color: var(--red-400); }
+.modal-body { padding: 24px; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--border-glass); }
+
+.toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  padding: 14px 20px; border-radius: 12px; font-size: 14px; color: #fff;
+  backdrop-filter: blur(12px); animation: toastIn 0.3s ease;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4); max-width: 380px;
+}
+.toast-success { background: rgba(16,185,129,0.85); }
+.toast-error { background: rgba(196,30,42,0.85); }
+.toast-info { background: rgba(0,61,122,0.85); }
+@keyframes toastIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+
+.empty-state { text-align: center; padding: 48px 24px; color: var(--text-muted); }
+.empty-state i { font-size: 48px; margin-bottom: 12px; opacity: 0.4; }
+.empty-state p { font-size: 14px; }
+
+/* ============================================================
+   5. 自定义 DataTable
+   ============================================================ */
+.datatable-wrapper { overflow-x: auto; }
+.datatable {
+  width: 100%; border-collapse: collapse; font-size: 14px;
+}
+.datatable thead th {
+  background: var(--blue-700); color: #fff; padding: 12px 14px;
+  text-align: center; font-weight: 600; font-size: 13px; white-space: nowrap;
+  cursor: pointer; user-select: none; position: relative;
+  border-right: 1px solid rgba(255,255,255,0.15);
+  transition: background var(--transition-fast);
+}
+.datatable thead th:last-child { border-right: none; }
+.datatable thead th:hover { background: var(--blue-600); }
+.datatable thead th .sort-icon { margin-left: 4px; font-size: 10px; opacity: 0.5; }
+.datatable thead th.sorted .sort-icon { opacity: 1; color: var(--gold-500); }
+
+.datatable tbody td {
+  padding: 10px 14px; text-align: center; border-bottom: 1px solid var(--border-glass);
+  vertical-align: middle;
+}
+.datatable tbody tr { transition: background var(--transition-fast); }
+.datatable tbody tr:hover { background: rgba(255,255,255,0.04) !important; }
+
+tr.row-commander { background: rgba(196,30,42,0.08); border-left: 4px solid var(--red-600); }
+tr.row-fighter   { background: rgba(255,209,0,0.05); border-left: 4px solid var(--gold-500); }
+tr.row-info      { background: transparent; border-left: 4px solid rgba(255,255,255,0.2); }
+
+.datatable-toolbar {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  padding: 16px 20px; border-bottom: 1px solid var(--border-glass);
+}
+.datatable-toolbar .search-box { position: relative; flex: 1; min-width: 200px; max-width: 320px; }
+.datatable-toolbar .search-box input {
+  width: 100%; padding: 8px 14px 8px 36px; border-radius: 8px;
+  background: var(--input-bg); border: 1px solid var(--border-glass);
+  color: var(--text-primary); font-size: 13px; outline: none;
+}
+.datatable-toolbar .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px; }
+.datatable-toolbar .filter-select {
+  padding: 8px 28px 8px 12px; border-radius: 8px;
+  background: var(--input-bg); border: 1px solid var(--border-glass);
+  color: var(--text-primary); font-size: 13px; outline: none; cursor: pointer;
+  appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M5 7L1 3h8z' fill='%239ca3b0'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center;
+}
+
+.datatable-pagination {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  padding: 12px 20px; border-top: 1px solid var(--border-glass); font-size: 13px; color: var(--text-muted);
+}
+.datatable-pagination .page-btns { display: flex; gap: 4px; }
+.datatable-pagination button {
+  min-width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border-glass);
+  background: var(--surface-dark); color: var(--text-secondary); cursor: pointer;
+  font-size: 13px; transition: all var(--transition-fast);
+}
+.datatable-pagination button:hover { background: var(--surface-light); color: var(--text-primary); }
+.datatable-pagination button.active { background: var(--blue-700); border-color: var(--blue-700); color: #fff; }
+.datatable-pagination button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* ============================================================
+   6. 登录页
+   ============================================================ */
+.login-page {
+  display: flex; align-items: center; justify-content: center; min-height: 100vh;
+  background: var(--blue-950);
+  background-image:
+    radial-gradient(ellipse at 40% 30%, rgba(0,61,122,0.25) 0%, transparent 60%),
+    radial-gradient(ellipse at 70% 70%, rgba(196,30,42,0.12) 0%, transparent 60%);
+}
+.login-card {
+  width: 400px; padding: 40px 36px;
+  background: linear-gradient(135deg, rgba(17,29,51,0.95), rgba(21,32,64,0.95));
+  border: 1px solid var(--border-glass); border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  text-align: center;
+}
+.login-card .login-icon { font-size: 56px; color: var(--gold-500); margin-bottom: 8px; }
+.login-card h1 {
+  font-size: 22px; font-weight: 700; margin-bottom: 4px;
+  background: linear-gradient(135deg, var(--gold-500), var(--gold-400));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.login-card .login-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 28px; }
+.login-card .form-input { text-align: center; font-size: 15px; padding: 12px 16px; }
+.login-card .btn { width: 100%; justify-content: center; padding: 12px; font-size: 15px; margin-top: 8px; }
+.login-error { color: var(--red-400); font-size: 13px; margin-top: 12px; min-height: 20px; }
+
+/* ============================================================
+   7. 仪表盘
+   ============================================================ */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 28px; }
+.stat-card {
+  padding: 24px; border-radius: 16px;
+  border: 1px solid var(--border-glass); position: relative; overflow: hidden;
+  background: var(--surface-dark); backdrop-filter: blur(12px);
+  transition: all var(--transition-normal);
+}
+.stat-card:hover { transform: translateY(-2px); }
+.stat-card .stat-accent { position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.stat-card .stat-accent.blue { background: var(--blue-500); }
+.stat-card .stat-accent.gold { background: var(--gold-500); }
+.stat-card .stat-accent.red { background: var(--red-600); }
+.stat-card .stat-accent.green { background: var(--green-500); }
+.stat-card .stat-icon { font-size: 32px; margin-bottom: 8px; }
+.stat-card .stat-value { font-size: 32px; font-weight: 700; }
+.stat-card .stat-label { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+.dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 900px) { .dashboard-grid { grid-template-columns: 1fr; } }
+
+.quick-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.quick-actions .btn { flex: 1; min-width: 140px; justify-content: center; }
+
+.recent-list { list-style: none; }
+.recent-list li {
+  display: flex; align-items: center; gap: 12px; padding: 12px 0;
+  border-bottom: 1px solid var(--border-glass); font-size: 14px;
+}
+.recent-list li:last-child { border-bottom: none; }
+.recent-list .recent-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.recent-list .recent-dot.blue { background: var(--blue-400); }
+.recent-list .recent-dot.gold { background: var(--gold-500); }
+.recent-list .recent-dot.red { background: var(--red-400); }
+.recent-list .recent-time { margin-left: auto; font-size: 12px; color: var(--text-muted); }
+
+/* ============================================================
+   8. 队站卡片
+   ============================================================ */
+.station-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+.station-card { padding: 24px; }
+.station-card .station-name { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.station-card .station-meta { font-size: 13px; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }
+.station-card .station-meta i { width: 18px; color: var(--gold-500); }
+.station-card .station-actions { display: flex; gap: 8px; }
+
+/* ============================================================
+   9. 任务监控窗口
+   ============================================================ */
+.monitor-page { padding: 24px; background: var(--blue-950); min-height: 100vh; color: var(--text-primary); }
+.monitor-page .monitor-header { text-align: center; margin-bottom: 24px; }
+.monitor-page .monitor-header h1 { font-size: 24px; color: var(--gold-500); }
+.monitor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.monitor-card {
+  padding: 20px; border-radius: 14px; border: 1px solid var(--border-glass);
+  background: var(--surface-dark); backdrop-filter: blur(12px);
+}
+.monitor-card.commander { border-left: 4px solid var(--red-600); }
+.monitor-card.fighter { border-left: 4px solid var(--gold-500); }
+.monitor-card.info { border-left: 4px solid rgba(255,255,255,0.3); }
+.monitor-card .mc-name { font-size: 16px; font-weight: 600; }
+.monitor-card .mc-role { font-size: 12px; margin-bottom: 8px; }
+.monitor-card .mc-stat { display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px; color: var(--text-secondary); }
+.monitor-card .mc-pressure { font-size: 28px; font-weight: 700; text-align: center; margin: 8px 0; }
+.monitor-card .mc-pressure.low { color: var(--red-400); animation: pulse 1.5s infinite; }
+.monitor-card .mc-pressure.normal { color: var(--green-400); }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+/* ============================================================
+   10. 备案栏 + 滚动条
+   ============================================================ */
+.beian-footer {
+  position: fixed; bottom: 0; left: var(--sidebar-w); right: 0;
+  text-align: center; padding: 10px 0; z-index: 9999;
+  background: rgba(10,22,40,0.92); backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border-glass); font-size: 12px; color: var(--text-muted);
+}
+.beian-footer a { color: var(--text-muted); }
+.beian-footer a:hover { color: var(--text-secondary); }
+.beian-footer .divider { margin: 0 10px; color: var(--border-active); }
+.beian-footer img { width: 14px; height: 14px; vertical-align: middle; margin-right: 4px; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.15); }
+
+/* ============================================================
+   11. 响应式
+   ============================================================ */
+@media (max-width: 1024px) {
+  .sidebar { width: 60px; }
+  .sidebar .logo-title, .sidebar .logo-sub, .sidebar .nav-item span, .sidebar .nav-section, .sidebar-footer { display: none; }
+  .sidebar .nav-item { justify-content: center; padding: 12px; }
+  .topbar { left: 60px; }
+  .main-content { margin-left: 60px; }
+  .beian-footer { left: 60px; }
+}
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); transition: transform var(--transition-normal); width: var(--sidebar-w); }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar.open .logo-title, .sidebar.open .logo-sub, .sidebar.open .nav-item span, .sidebar.open .nav-section, .sidebar.open .sidebar-footer { display: initial; }
+  .sidebar.open .nav-item { justify-content: flex-start; padding: 12px 16px; }
+  .topbar { left: 0; }
+  .main-content { margin-left: 0; }
+  .beian-footer { left: 0; }
+  .topbar .mobile-menu-btn { display: flex !important; }
+  .stats-grid { grid-template-columns: 1fr; }
+  .station-grid { grid-template-columns: 1fr; }
+  .datatable-toolbar { flex-direction: column; align-items: stretch; }
+  .datatable-toolbar .search-box { max-width: none; }
+}
+.topbar .mobile-menu-btn {
+  display: none; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border-glass);
+  background: none; color: var(--text-primary); cursor: pointer; font-size: 18px;
+}
+
+/* 打印样式 */
+@media print {
+  .sidebar, .topbar, .beian-footer, .btn, .modal-overlay, .toast-container { display: none !important; }
+  .main-content { margin: 0 !important; padding: 20px !important; }
+  body { background: #fff !important; color: #000 !important; }
+}
+
+/* Checkbox 美化 */
+input[type="checkbox"] { accent-color: var(--blue-500); width: 16px; height: 16px; cursor: pointer; }
+
+/* 模态框表单行 */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     Toast 容器
+     ============================================================ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ============================================================
+     登录页
+     ============================================================ -->
+<div id="loginPage" class="login-page">
+  <div class="login-card">
+    <div class="login-icon"><i class="fas fa-fire-extinguisher"></i></div>
+    <h1>消防救援安全员管理系统</h1>
+    <p class="login-sub">国家综合性消防救援队伍</p>
+    <form id="loginForm">
+      <div class="form-group">
+        <input type="text" class="form-input" id="loginUsername" placeholder="用户名" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <input type="password" class="form-input" id="loginPassword" placeholder="密码">
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-sign-in-alt"></i> 登 录</button>
+      <div class="login-error" id="loginError"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================
+     主应用布局
+     ============================================================ -->
+<div class="app-layout" id="appLayout">
+
+  <!-- 侧边栏 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><i class="fas fa-shield-haltered"></i></div>
+      <div class="logo-title">消防救援</div>
+      <div class="logo-sub">安全员管理系统</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">主菜单</div>
+      <a class="nav-item active" data-route="dashboard"><i class="fas fa-th-large"></i> <span>仪表盘</span></a>
+      <a class="nav-item" data-route="stations"><i class="fas fa-building"></i> <span>队站管理</span></a>
+      <a class="nav-item" data-route="firefighters"><i class="fas fa-users"></i> <span>消防员管理</span></a>
+      <div class="nav-section">工具</div>
+      <a class="nav-item" data-route="tasks"><i class="fas fa-tasks"></i> <span>任务分配</span></a>
+      <a class="nav-item" data-route="qrcode"><i class="fas fa-qrcode"></i> <span>二维码</span></a>
+      <a class="nav-item" data-route="training"><i class="fas fa-dumbbell"></i> <span>训练管理</span></a>
+      <div class="nav-section">账户</div>
+      <a class="nav-item" data-route="password"><i class="fas fa-key"></i> <span>修改密码</span></a>
+    </nav>
+    <div class="sidebar-footer">v1.0 · 纯前端版</div>
+  </aside>
+
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+    <div class="breadcrumb" id="breadcrumb"><span>仪表盘</span></div>
+    <div class="user-area">
+      <div class="user-badge"><i class="fas fa-user-shield"></i> <span id="displayUsername">管理员</span></div>
+      <button class="btn-logout" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> 退出</button>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="main-content" id="mainContent"></main>
+
+  <!-- 备案栏 -->
+  <div class="beian-footer">
+    <span>豫ICP备2026003380号</span><span class="divider">|</span>
+    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect fill='%233697fa' width='16' height='16'/%3E%3Ctext fill='white' x='3' y='12' font-size='10'%3E公%3C/text%3E%3C/svg%3E" alt=""> 津公网安备 12010402002434号
+  </div>
+</div>
+
+<!-- ============================================================
+     全局模态框
+     ============================================================ -->
+<div class="modal-overlay" id="globalModalOverlay">
+  <div class="modal" id="globalModal">
+    <div class="modal-header">
+      <h3 id="globalModalTitle"></h3>
+      <button class="modal-close" id="globalModalClose">&times;</button>
+    </div>
+    <div class="modal-body" id="globalModalBody"></div>
+    <div class="modal-footer" id="globalModalFooter"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     QRCode.js
+     ============================================================ -->
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+<script>
+/* ============================================================
+   12. 工具函数
+   ============================================================ */
+function $(sel) { return document.querySelector(sel); }
+function $$(sel) { return document.querySelectorAll(sel); }
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+function formatDate(ts) {
+  const d = new Date(ts);
+  const pad = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function generateId() { return Date.now().toString(36) + Math.random().toString(36).substr(2, 6); }
+
+function showToast(msg, type='info') {
+  const container = $('#toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  const icons = { success: 'fa-circle-check', error: 'fa-circle-exclamation', info: 'fa-circle-info' };
+  toast.innerHTML = `<i class="fas ${icons[type]||icons.info}"></i> ${escapeHtml(msg)}`;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity='0'; toast.style.transition='opacity 0.3s'; setTimeout(()=>toast.remove(),300); }, 3000);
+}
+
+/* ============================================================
+   13. 模态框
+   ============================================================ */
+function showModal(title, bodyHtml, footerHtml) {
+  $('#globalModalTitle').textContent = title;
+  $('#globalModalBody').innerHTML = bodyHtml;
+  $('#globalModalFooter').innerHTML = footerHtml;
+  $('#globalModalOverlay').classList.add('show');
+}
+function closeModal() { $('#globalModalOverlay').classList.remove('show'); }
+
+$('#globalModalClose').addEventListener('click', closeModal);
+$('#globalModalOverlay').addEventListener('click', function(e) { if(e.target===this) closeModal(); });
+document.addEventListener('keydown', function(e) { if(e.key==='Escape') closeModal(); });
+
+/* ============================================================
+   14. 数据层 (localStorage)
+   ============================================================ */
+const DataStore = {
+  get(key) { try { return JSON.parse(localStorage.getItem('fr_'+key)) || []; } catch(e) { return []; } },
+  set(key, val) { localStorage.setItem('fr_'+key, JSON.stringify(val)); },
+  getSession() { try { return JSON.parse(localStorage.getItem('fr_current_session')); } catch(e) { return null; } },
+  setSession(s) { if(s) localStorage.setItem('fr_current_session', JSON.stringify(s)); else localStorage.removeItem('fr_current_session'); },
+
+  // Users
+  getUsers() { return this.get('users'); },
+  saveUsers(u) { this.set('users', u); },
+  findUser(username) { return this.getUsers().find(u => u.username === username); },
+
+  // Stations
+  getStations() { return this.get('stations'); },
+  saveStations(s) { this.set('stations', s); },
+
+  // Firefighters
+  getFirefighters() { return this.get('firefighters'); },
+  saveFirefighters(f) { this.set('firefighters', f); },
+  getFirefightersByStation(stationId) { return this.getFirefighters().filter(f => f.stationId === stationId); },
+
+  // Tasks
+  getTasks() { return this.get('tasks'); },
+  saveTasks(t) { this.set('tasks', t); },
+
+  // Training
+  getTraining() { return this.get('training'); },
+  saveTraining(t) { this.set('training', t); }
+};
+
+/* ============================================================
+   15. 哈希密码 (SHA-256)
+   ============================================================ */
+async function hashPassword(pw) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(pw);
+  const hash = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+/* ============================================================
+   16. 种子数据
+   ============================================================ */
+async function seedData() {
+  if (DataStore.getUsers().length > 0) return;
+  const adminPw = await hashPassword('123456');
+
+  DataStore.saveUsers([{ id: 'u1', username: 'admin', passwordHash: adminPw, role: 'admin', createdAt: Date.now() }]);
+
+  DataStore.saveStations([
+    { id: 's1', name: '南法信消防救援站', address: '北京市顺义区南法信镇', phone: '010-89452119', commander: '王建国', notes: '', createdAt: Date.now() - 86400000*30 },
+    { id: 's2', name: '空港消防救援站', address: '北京市顺义区空港工业区', phone: '010-80461119', commander: '李卫东', notes: '', createdAt: Date.now() - 86400000*20 },
+  ]);
+
+  DataStore.saveFirefighters([
+    { id:'f1', stationId:'s1', name:'张梓航', age:23, bloodType:'A', position:'info', vehicle:'斯堪尼亚12吨泡沫车', ppeStatus:'good', airPressure:30.0, updatedAt:Date.now()-3600000, createdAt:Date.now()-86400000*10 },
+    { id:'f2', stationId:'s1', name:'刘建国', age:38, bloodType:'O', position:'commander', vehicle:'奔驰18米高喷车', ppeStatus:'good', airPressure:28.5, updatedAt:Date.now()-7200000, createdAt:Date.now()-86400000*10 },
+    { id:'f3', stationId:'s1', name:'陈志强', age:26, bloodType:'B', position:'fighter', vehicle:'斯堪尼亚12吨泡沫车', ppeStatus:'good', airPressure:29.0, updatedAt:Date.now()-1800000, createdAt:Date.now()-86400000*9 },
+    { id:'f4', stationId:'s1', name:'赵明远', age:29, bloodType:'AB', position:'fighter', vehicle:'MAN 18吨水罐车', ppeStatus:'damaged', airPressure:25.5, updatedAt:Date.now()-86400000, createdAt:Date.now()-86400000*8 },
+    { id:'f5', stationId:'s1', name:'王海龙', age:34, bloodType:'A', position:'fighter', vehicle:'奔驰18米高喷车', ppeStatus:'good', airPressure:18.0, updatedAt:Date.now()-43200000, createdAt:Date.now()-86400000*7 },
+    { id:'f6', stationId:'s1', name:'孙晓伟', age:25, bloodType:'O', position:'info', vehicle:'MAN 18吨水罐车', ppeStatus:'missing', airPressure:30.0, updatedAt:Date.now()-10800000, createdAt:Date.now()-86400000*6 },
+    { id:'f7', stationId:'s2', name:'周文博', age:41, bloodType:'B', position:'commander', vehicle:'沃尔沃FMX 12吨', ppeStatus:'good', airPressure:29.5, updatedAt:Date.now()-5400000, createdAt:Date.now()-86400000*5 },
+    { id:'f8', stationId:'s2', name:'吴大伟', age:27, bloodType:'A', position:'fighter', vehicle:'沃尔沃FMX 12吨', ppeStatus:'good', airPressure:27.0, updatedAt:Date.now()-9000000, createdAt:Date.now()-86400000*5 },
+    { id:'f9', stationId:'s2', name:'郑铁军', age:32, bloodType:'O', position:'fighter', vehicle:'依维柯18米高喷', ppeStatus:'good', airPressure:22.5, updatedAt:Date.now()-21600000, createdAt:Date.now()-86400000*4 },
+    { id:'f10', stationId:'s2', name:'黄志鹏', age:24, bloodType:'AB', position:'info', vehicle:'依维柯18米高喷', ppeStatus:'good', airPressure:30.0, updatedAt:Date.now()-14400000, createdAt:Date.now()-86400000*4 },
+    { id:'f11', stationId:'s2', name:'马永强', age:36, bloodType:'B', position:'fighter', vehicle:'斯堪尼亚抢险救援车', ppeStatus:'damaged', airPressure:30.0, updatedAt:Date.now()-7200000, createdAt:Date.now()-86400000*3 },
+    { id:'f12', stationId:'s2', name:'林海峰', age:30, bloodType:'A', position:'fighter', vehicle:'斯堪尼亚抢险救援车', ppeStatus:'good', airPressure:26.0, updatedAt:Date.now()-25200000, createdAt:Date.now()-86400000*2 },
+  ]);
+
+  DataStore.saveTasks([
+    { id:'t1', title:'晨检任务', firefighterIds:['f1','f2','f3'], status:'pending', createdAt:Date.now()-3600000 },
+  ]);
+
+  DataStore.saveTraining([
+    { id:'tr1', firefighterId:'f3', type:'体能', score:92, date:'2026-05-15', notes:'3000米跑达标' },
+    { id:'tr2', firefighterId:'f5', type:'技能', score:85, date:'2026-05-14', notes:'空气呼吸器佩戴' },
+    { id:'tr3', firefighterId:'f8', type:'理论', score:96, date:'2026-05-13', notes:'消防法规考核' },
+  ]);
+}
+
+/* ============================================================
+   17. 路由 & 登录守卫
+   ============================================================ */
+let currentRoute = null;
+
+const routeTitles = {
+  dashboard: '仪表盘', stations: '队站管理', firefighters: '消防员管理',
+  tasks: '任务分配', qrcode: '二维码', training: '训练管理', password: '修改密码'
+};
+
+function navigate(route) {
+  if (currentRoute === route && route !== 'firefighters') return;
+  const session = DataStore.getSession();
+  if (!session && route !== 'login') { window.location.hash = 'login'; return; }
+  if (session && route === 'login') { window.location.hash = 'dashboard'; return; }
+
+  window.location.hash = route;
+}
+
+function handleRoute() {
+  const hash = window.location.hash.replace('#','') || 'dashboard';
+  const session = DataStore.getSession();
+
+  if (!session && hash !== 'login') { window.location.hash = 'login'; renderLogin(); return; }
+  if (session && hash === 'login') { window.location.hash = 'dashboard'; renderApp('dashboard'); return; }
+  if (hash === 'login') { renderLogin(); return; }
+
+  renderApp(hash);
+}
+
+function renderLogin() {
+  $('#loginPage').style.display = 'flex';
+  $('#appLayout').classList.remove('active');
+  document.title = '登录 - 消防救援安全员管理系统';
+}
+
+function renderApp(route) {
+  $('#loginPage').style.display = 'none';
+  $('#appLayout').classList.add('active');
+  $('#breadcrumb').innerHTML = `<span>${routeTitles[route] || route}</span>`;
+  $('#displayUsername').textContent = DataStore.getSession()?.username || '';
+
+  // Update nav active
+  $$('.nav-item').forEach(el => el.classList.remove('active'));
+  const navItem = document.querySelector(`.nav-item[data-route="${route}"]`);
+  if (navItem) navItem.classList.add('active');
+
+  document.title = `${routeTitles[route]||''} - 消防救援安全员管理系统`;
+  currentRoute = route;
+
+  const container = $('#mainContent');
+  switch(route) {
+    case 'dashboard': renderDashboard(container); break;
+    case 'stations': renderStations(container); break;
+    case 'firefighters': renderFirefighters(container); break;
+    case 'tasks': renderTasks(container); break;
+    case 'qrcode': renderQRCode(container); break;
+    case 'training': renderTraining(container); break;
+    case 'password': renderPassword(container); break;
+    default: renderDashboard(container);
+  }
+}
+
+window.addEventListener('hashchange', handleRoute);
+
+$$('.nav-item').forEach(el => {
+  el.addEventListener('click', function(e) { e.preventDefault(); navigate(this.dataset.route); });
+});
+
+/* ============================================================
+   18. 仪表盘模块
+   ============================================================ */
+function renderDashboard(container) {
+  const stations = DataStore.getStations();
+  const firefighters = DataStore.getFirefighters();
+  const ppeBad = firefighters.filter(f => f.ppeStatus !== 'good').length;
+  const lowPressure = firefighters.filter(f => f.airPressure < 25).length;
+  const alertCount = ppeBad + lowPressure;
+
+  container.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card glass-card">
+        <div class="stat-accent blue"></div>
+        <div class="stat-icon" style="color:var(--blue-400)"><i class="fas fa-building"></i></div>
+        <div class="stat-value">${stations.length}</div>
+        <div class="stat-label">消防队站总数</div>
+      </div>
+      <div class="stat-card glass-card">
+        <div class="stat-accent gold"></div>
+        <div class="stat-icon" style="color:var(--gold-500)"><i class="fas fa-users"></i></div>
+        <div class="stat-value">${firefighters.length}</div>
+        <div class="stat-label">在册消防员</div>
+      </div>
+      <div class="stat-card glass-card">
+        <div class="stat-accent red"></div>
+        <div class="stat-icon" style="color:var(--red-400)"><i class="fas fa-exclamation-triangle"></i></div>
+        <div class="stat-value">${ppeBad}</div>
+        <div class="stat-label">个人防护装备异常</div>
+      </div>
+      <div class="stat-card glass-card">
+        <div class="stat-accent green"></div>
+        <div class="stat-icon" style="color:var(--green-400)"><i class="fas fa-wind"></i></div>
+        <div class="stat-value">${lowPressure}</div>
+        <div class="stat-label">空气呼吸器低压 (&lt;25MPa)</div>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="glass-card-static" style="padding:24px">
+        <h3 style="margin-bottom:16px;font-size:16px"><i class="fas fa-bolt" style="color:var(--gold-500)"></i> 快捷操作</h3>
+        <div class="quick-actions">
+          <button class="btn btn-primary" onclick="navigate('firefighters')"><i class="fas fa-user-plus"></i> 新增消防员</button>
+          <button class="btn btn-outline" onclick="navigate('stations')"><i class="fas fa-plus-circle"></i> 管理队站</button>
+          <button class="btn btn-outline" onclick="navigate('tasks')"><i class="fas fa-tasks"></i> 分配任务</button>
+          <button class="btn btn-outline" onclick="navigate('qrcode')"><i class="fas fa-qrcode"></i> 生成二维码</button>
+        </div>
+      </div>
+
+      <div class="glass-card-static" style="padding:24px">
+        <h3 style="margin-bottom:16px;font-size:16px"><i class="fas fa-clock" style="color:var(--blue-400)"></i> 近期动态</h3>
+        <ul class="recent-list" id="recentList"></ul>
+      </div>
+    </div>
+  `;
+
+  // 近期动态
+  const recent = [];
+  firefighters.slice().sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,5).forEach(f => {
+    const station = stations.find(s=>s.id===f.stationId);
+    recent.push({ dot:'blue', text:`${f.name} 更新了装备信息`, time:formatDate(f.updatedAt) });
+  });
+  const recentList = $('#recentList');
+  recentList.innerHTML = recent.map(r=>`
+    <li><span class="recent-dot ${r.dot}"></span> ${r.text} <span class="recent-time">${r.time}</span></li>
+  `).join('') || '<li style="color:var(--text-muted)">暂无动态</li>';
+}
+
+/* ============================================================
+   19. 队站管理模块
+   ============================================================ */
+function renderStations(container) {
+  const stations = DataStore.getStations();
+  const firefighters = DataStore.getFirefighters();
+
+  container.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <h2 style="font-size:20px"><i class="fas fa-building" style="color:var(--gold-500)"></i> 队站管理</h2>
+      <button class="btn btn-primary" id="addStationBtn"><i class="fas fa-plus"></i> 添加新队站</button>
+    </div>
+    <div class="station-grid" id="stationGrid"></div>
+  `;
+
+  renderStationGrid();
+
+  $('#addStationBtn').addEventListener('click', () => showStationModal());
+}
+
+function renderStationGrid() {
+  const stations = DataStore.getStations();
+  const firefighters = DataStore.getFirefighters();
+  const grid = $('#stationGrid');
+
+  if (stations.length === 0) {
+    grid.innerHTML = `<div class="empty-state glass-card-static" style="grid-column:1/-1"><i class="fas fa-building"></i><p>暂无队站，请添加第一个队站</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = stations.map(s => {
+    const count = firefighters.filter(f=>f.stationId===s.id).length;
+    return `
+      <div class="station-card glass-card">
+        <div class="station-name"><i class="fas fa-fire-station" style="color:var(--gold-500)"></i> ${escapeHtml(s.name)}</div>
+        <div class="station-meta">
+          <div><i class="fas fa-map-marker-alt"></i> ${escapeHtml(s.address||'未填写')}</div>
+          ${s.phone ? `<div><i class="fas fa-phone"></i> ${escapeHtml(s.phone)}</div>` : ''}
+          ${s.commander ? `<div><i class="fas fa-user-tie"></i> 指挥员：${escapeHtml(s.commander)}</div>` : ''}
+          <div><i class="fas fa-user"></i> 消防员人数：<strong>${count}</strong></div>
+        </div>
+        <div class="station-actions">
+          <button class="btn btn-sm btn-outline" onclick="editStation('${s.id}')"><i class="fas fa-edit"></i> 编辑</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteStation('${s.id}')"><i class="fas fa-trash"></i> 删除</button>
+          <button class="btn btn-sm btn-outline" onclick="viewStationQR('${s.id}')"><i class="fas fa-qrcode"></i> 二维码</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function showStationModal(station=null) {
+  const isEdit = !!station;
+  showModal(
+    isEdit ? '编辑队站' : '添加新队站',
+    `
+      <div class="form-group"><label class="form-label">队站名称 *</label><input class="form-input" id="sName" value="${escapeHtml(station?.name||'')}" placeholder="例如：南法信消防救援站"></div>
+      <div class="form-group"><label class="form-label">地址</label><input class="form-input" id="sAddr" value="${escapeHtml(station?.address||'')}" placeholder="详细地址"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">联系电话</label><input class="form-input" id="sPhone" value="${escapeHtml(station?.phone||'')}" placeholder="电话"></div>
+        <div class="form-group"><label class="form-label">指挥员</label><input class="form-input" id="sCommander" value="${escapeHtml(station?.commander||'')}" placeholder="指挥员姓名"></div>
+      </div>
+      <div class="form-group"><label class="form-label">备注</label><input class="form-input" id="sNotes" value="${escapeHtml(station?.notes||'')}" placeholder="备注信息"></div>
+    `,
+    `
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" id="saveStationBtn" data-id="${station?.id||''}">${isEdit?'保存修改':'确认添加'}</button>
+    `
+  );
+  document.getElementById('saveStationBtn').addEventListener('click', function() {
+    const name = $('#sName').value.trim();
+    if (!name) { showToast('请输入队站名称','error'); return; }
+    const stations = DataStore.getStations();
+    const id = this.dataset.id;
+    const data = {
+      id: id || generateId(),
+      name, address: $('#sAddr').value.trim(), phone: $('#sPhone').value.trim(),
+      commander: $('#sCommander').value.trim(), notes: $('#sNotes').value.trim(),
+      createdAt: id ? (stations.find(s=>s.id===id)?.createdAt||Date.now()) : Date.now()
+    };
+    if (id) {
+      const idx = stations.findIndex(s=>s.id===id);
+      if(idx>=0) { stations[idx] = data; showToast('队站信息已更新','success'); }
+    } else {
+      stations.push(data);
+      showToast('新队站已添加','success');
+    }
+    DataStore.saveStations(stations);
+    closeModal();
+    renderStationGrid();
+  });
+}
+
+function editStation(id) {
+  const station = DataStore.getStations().find(s=>s.id===id);
+  if (station) showStationModal(station);
+}
+
+function deleteStation(id) {
+  const station = DataStore.getStations().find(s=>s.id===id);
+  if (!station) return;
+  const firefighters = DataStore.getFirefightersByStation(id);
+  if (firefighters.length > 0) {
+    showToast(`队站"${station.name}"下还有 ${firefighters.length} 名消防员，请先移除或转移人员后再删除队站`, 'error');
+    return;
+  }
+  if (confirm(`确定要删除队站"${station.name}"吗？此操作不可恢复。`)) {
+    const stations = DataStore.getStations().filter(s=>s.id!==id);
+    DataStore.saveStations(stations);
+    showToast('队站已删除','success');
+    renderStationGrid();
+  }
+}
+
+function viewStationQR(id) {
+  navigate('qrcode');
+  setTimeout(() => {
+    const sel = $('#qrStationSelect');
+    if (sel) sel.value = id;
+  }, 100);
+}
+
+/* ============================================================
+   20. 消防员管理模块 (核心 DataTable)
+   ============================================================ */
+let firefighterDataTable = { allData: [], filteredData: [], currentPage: 1, pageSize: 15, sortCol: null, sortDir: 'asc' };
+
+function renderFirefighters(container) {
+  const stations = DataStore.getStations();
+  firefighterDataTable.allData = DataStore.getFirefighters();
+  firefighterDataTable.filteredData = [...firefighterDataTable.allData];
+  firefighterDataTable.currentPage = 1;
+  firefighterDataTable.sortCol = null;
+  firefighterDataTable.sortDir = 'asc';
+
+  container.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h2 style="font-size:20px"><i class="fas fa-users" style="color:var(--gold-500)"></i> 消防员管理</h2>
+      <button class="btn btn-primary" id="addFirefighterBtn"><i class="fas fa-user-plus"></i> 新增消防员</button>
+    </div>
+    <div class="glass-card-static" id="ffTableCard">
+      <div class="datatable-toolbar">
+        <div class="search-box"><i class="fas fa-search"></i><input type="text" id="ffSearch" placeholder="搜索姓名、车辆..."></div>
+        <select class="filter-select" id="ffFilterStation"><option value="">全部队站</option>${stations.map(s=>`<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')}</select>
+        <select class="filter-select" id="ffFilterPosition"><option value="">全部职务</option><option value="commander">指挥员</option><option value="fighter">战斗员</option><option value="info">信息员</option></select>
+        <select class="filter-select" id="ffFilterPPE"><option value="">PPE全部状态</option><option value="good">✅ 完好</option><option value="damaged">⚠️ 破损</option><option value="missing">❌ 缺失</option></select>
+        <select class="filter-select" id="ffFilterPressure"><option value="">气压全部</option><option value="low">低压 (&lt;25MPa)</option><option value="normal">正常 (≥25MPa)</option></select>
+      </div>
+      <div class="datatable-wrapper">
+        <table class="datatable" id="ffTable">
+          <thead>
+            <tr>
+              <th style="width:40px"><input type="checkbox" id="ffSelectAll"></th>
+              <th data-sort="name">姓名 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+              <th data-sort="stationId">所属队站 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+              <th data-sort="vehicle">备防车辆 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+              <th data-sort="position">职务 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+              <th data-sort="age">年龄 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+              <th data-sort="bloodType">血型 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+              <th data-sort="ppeStatus">PPE状态 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+              <th data-sort="airPressure">气压(MPa) <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+              <th data-sort="updatedAt">更新日期 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+              <th style="cursor:default">操作</th>
+            </tr>
+          </thead>
+          <tbody id="ffTbody"></tbody>
+        </table>
+      </div>
+      <div class="datatable-pagination" id="ffPagination"></div>
+    </div>
+    <div style="margin-top:16px;text-align:right">
+      <button class="btn btn-warning" id="assignTaskFromFF"><i class="fas fa-arrow-right"></i> 分配任务给选中人员</button>
+    </div>
+  `;
+
+  applyFirefighterFilters();
+  bindFirefighterEvents();
+}
+
+function applyFirefighterFilters() {
+  const searchTerm = ($('#ffSearch')?.value||'').toLowerCase();
+  const filterStation = $('#ffFilterStation')?.value||'';
+  const filterPosition = $('#ffFilterPosition')?.value||'';
+  const filterPPE = $('#ffFilterPPE')?.value||'';
+  const filterPressure = $('#ffFilterPressure')?.value||'';
+
+  firefighterDataTable.filteredData = firefighterDataTable.allData.filter(f => {
+    if (searchTerm && !f.name.toLowerCase().includes(searchTerm) && !f.vehicle.toLowerCase().includes(searchTerm)) return false;
+    if (filterStation && f.stationId !== filterStation) return false;
+    if (filterPosition && f.position !== filterPosition) return false;
+    if (filterPPE && f.ppeStatus !== filterPPE) return false;
+    if (filterPressure === 'low' && f.airPressure >= 25) return false;
+    if (filterPressure === 'normal' && f.airPressure < 25) return false;
+    return true;
+  });
+
+  if (firefighterDataTable.sortCol) {
+    const col = firefighterDataTable.sortCol;
+    const dir = firefighterDataTable.sortDir === 'asc' ? 1 : -1;
+    firefighterDataTable.filteredData.sort((a,b) => {
+      let va = a[col], vb = b[col];
+      if (col === 'stationId') {
+        const stations = DataStore.getStations();
+        va = stations.find(s=>s.id===va)?.name||'';
+        vb = stations.find(s=>s.id===vb)?.name||'';
+      }
+      if (typeof va === 'string') return va.localeCompare(vb, 'zh-CN') * dir;
+      return (va - vb) * dir;
+    });
+  }
+
+  firefighterDataTable.currentPage = 1;
+  renderFirefighterTable();
+}
+
+function renderFirefighterTable() {
+  const tbody = $('#ffTbody');
+  const { filteredData, currentPage, pageSize } = firefighterDataTable;
+  const stations = DataStore.getStations();
+  const start = (currentPage - 1) * pageSize;
+  const page = filteredData.slice(start, start + pageSize);
+
+  const posNames = { commander:'指挥员', fighter:'战斗员', info:'信息员' };
+  const posClass = { commander:'row-commander', fighter:'row-fighter', info:'row-info' };
+  const ppeDisplay = { good:'<span class="badge badge-green">✅ 完好</span>', damaged:'<span class="badge badge-gold">⚠️ 破损</span>', missing:'<span class="badge badge-red">❌ 缺失</span>' };
+  const posBadge = { commander:'badge-red', fighter:'badge-gold', info:'badge-blue' };
+
+  tbody.innerHTML = page.map(f => {
+    const station = stations.find(s=>s.id===f.stationId);
+    const pressureClass = f.airPressure < 25 ? 'style="color:var(--red-400);font-weight:700"' : 'style="color:var(--green-400)"';
+    return `
+      <tr class="${posClass[f.position]||''}">
+        <td><input type="checkbox" class="ff-checkbox" value="${f.id}"></td>
+        <td><strong>${escapeHtml(f.name)}</strong></td>
+        <td>${escapeHtml(station?.name||'未知')}</td>
+        <td>${escapeHtml(f.vehicle)}</td>
+        <td><span class="badge ${posBadge[f.position]||'badge-blue'}">${posNames[f.position]||f.position}</span></td>
+        <td>${f.age}</td>
+        <td>${escapeHtml(f.bloodType)}</td>
+        <td>${ppeDisplay[f.ppeStatus]||f.ppeStatus}</td>
+        <td ${pressureClass}>${f.airPressure.toFixed(1)}</td>
+        <td>${formatDate(f.updatedAt)}</td>
+        <td>
+          <button class="btn btn-xs btn-outline" onclick="editFirefighter('${f.id}')"><i class="fas fa-edit"></i></button>
+          <button class="btn btn-xs btn-danger" onclick="deleteFirefighter('${f.id}')"><i class="fas fa-trash"></i></button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  if (page.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="11" style="padding:40px;color:var(--text-muted)"><i class="fas fa-search" style="font-size:32px;opacity:0.3;display:block;margin-bottom:8px"></i>无匹配结果</td></tr>`;
+  }
+
+  renderPagination();
+}
+
+function renderPagination() {
+  const { filteredData, currentPage, pageSize } = firefighterDataTable;
+  const totalPages = Math.ceil(filteredData.length / pageSize) || 1;
+  const container = $('#ffPagination');
+  if (!container) return;
+
+  let pagesHtml = '';
+  for (let i=1; i<=totalPages; i++) {
+    if (totalPages > 7 && i > 3 && i < totalPages - 1 && Math.abs(i - currentPage) > 1) {
+      if (i === 4 || i === totalPages - 2) pagesHtml += '<button disabled>…</button>';
+      continue;
+    }
+    pagesHtml += `<button class="${i===currentPage?'active':''}" data-page="${i}">${i}</button>`;
+  }
+
+  container.innerHTML = `
+    <span>共 ${filteredData.length} 条，每页 ${pageSize} 条</span>
+    <div class="page-btns">
+      <button data-page="${currentPage-1}" ${currentPage<=1?'disabled':''}><i class="fas fa-chevron-left"></i></button>
+      ${pagesHtml}
+      <button data-page="${currentPage+1}" ${currentPage>=totalPages?'disabled':''}><i class="fas fa-chevron-right"></i></button>
+    </div>
+  `;
+
+  container.querySelectorAll('button[data-page]').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const p = parseInt(this.dataset.page);
+      if (p >= 1 && p <= totalPages) {
+        firefighterDataTable.currentPage = p;
+        renderFirefighterTable();
+      }
+    });
+  });
+}
+
+function bindFirefighterEvents() {
+  const debounceTimer = {};
+
+  function debounceFilter(key) {
+    clearTimeout(debounceTimer[key]);
+    debounceTimer[key] = setTimeout(() => applyFirefighterFilters(), 300);
+  }
+
+  $('#ffSearch')?.addEventListener('input', () => debounceFilter('search'));
+  $('#ffFilterStation')?.addEventListener('change', () => applyFirefighterFilters());
+  $('#ffFilterPosition')?.addEventListener('change', () => applyFirefighterFilters());
+  $('#ffFilterPPE')?.addEventListener('change', () => applyFirefighterFilters());
+  $('#ffFilterPressure')?.addEventListener('change', () => applyFirefighterFilters());
+
+  $('#ffSelectAll')?.addEventListener('change', function() {
+    $$('#ffTbody .ff-checkbox').forEach(cb => cb.checked = this.checked);
+  });
+
+  // Sort
+  $$('#ffTable thead th[data-sort]').forEach(th => {
+    th.addEventListener('click', function() {
+      const col = this.dataset.sort;
+      if (firefighterDataTable.sortCol === col) {
+        firefighterDataTable.sortDir = firefighterDataTable.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        firefighterDataTable.sortCol = col;
+        firefighterDataTable.sortDir = 'asc';
+      }
+      // Update sort icons
+      $$('#ffTable thead th').forEach(el => el.classList.remove('sorted'));
+      this.classList.add('sorted');
+      const icon = this.querySelector('.sort-icon i');
+      if (icon) icon.className = `fas fa-sort-${firefighterDataTable.sortDir==='asc'?'up':'down'}`;
+      applyFirefighterFilters();
+    });
+  });
+
+  $('#addFirefighterBtn')?.addEventListener('click', () => showFirefighterModal());
+
+  $('#assignTaskFromFF')?.addEventListener('click', () => {
+    const ids = [...$$('.ff-checkbox:checked')].map(cb => cb.value);
+    if (ids.length === 0) { showToast('请至少选择一名人员','error'); return; }
+    assignTaskToFirefighters(ids);
+  });
+}
+
+function showFirefighterModal(firefighter=null) {
+  const isEdit = !!firefighter;
+  const stations = DataStore.getStations();
+  const posOpts = ['commander','fighter','info'];
+  const posLabels = { commander:'指挥员', fighter:'战斗员', info:'信息员' };
+  const bloodTypes = ['A','B','AB','O'];
+
+  showModal(
+    isEdit ? '编辑消防员信息' : '新增消防员',
+    `
+      <div class="form-group"><label class="form-label">所属队站 *</label><select class="form-select" id="fStation">${stations.map(s=>`<option value="${s.id}" ${firefighter&&firefighter.stationId===s.id?'selected':''}>${escapeHtml(s.name)}</option>`).join('')}</select></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">姓名 *</label><input class="form-input" id="fName" value="${escapeHtml(firefighter?.name||'')}"></div>
+        <div class="form-group"><label class="form-label">年龄</label><input class="form-input" type="number" id="fAge" value="${firefighter?.age||25}" min="18" max="60"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">职务 *</label><select class="form-select" id="fPosition">${posOpts.map(p=>`<option value="${p}" ${firefighter&&firefighter.position===p?'selected':''}>${posLabels[p]}</option>`).join('')}</select></div>
+        <div class="form-group"><label class="form-label">血型</label><select class="form-select" id="fBlood">${bloodTypes.map(b=>`<option value="${b}" ${firefighter&&firefighter.bloodType===b?'selected':''}>${b}型</option>`).join('')}</select></div>
+      </div>
+      <div class="form-group"><label class="form-label">备防车辆</label><input class="form-input" id="fVehicle" value="${escapeHtml(firefighter?.vehicle||'')}" placeholder="例如：斯堪尼亚12吨泡沫车"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">PPE状态</label><select class="form-select" id="fPPE"><option value="good" ${firefighter&&firefighter.ppeStatus==='good'?'selected':''}>✅ 完好</option><option value="damaged" ${firefighter&&firefighter.ppeStatus==='damaged'?'selected':''}>⚠️ 破损</option><option value="missing" ${firefighter&&firefighter.ppeStatus==='missing'?'selected':''}>❌ 缺失</option></select></div>
+        <div class="form-group"><label class="form-label">空气呼吸器压力 (MPa)</label><input class="form-input" type="number" id="fPressure" value="${firefighter?.airPressure??30}" min="0" max="35" step="0.1"></div>
+      </div>
+    `,
+    `
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" id="saveFirefighterBtn" data-id="${firefighter?.id||''}">${isEdit?'保存修改':'确认添加'}</button>
+    `
+  );
+
+  $('#saveFirefighterBtn').addEventListener('click', function() {
+    const name = $('#fName').value.trim();
+    if (!name) { showToast('请输入姓名','error'); return; }
+    const firefighters = DataStore.getFirefighters();
+    const id = this.dataset.id;
+    const data = {
+      id: id || generateId(),
+      stationId: $('#fStation').value,
+      name, age: parseInt($('#fAge').value)||25,
+      position: $('#fPosition').value,
+      bloodType: $('#fBlood').value,
+      vehicle: $('#fVehicle').value.trim(),
+      ppeStatus: $('#fPPE').value,
+      airPressure: parseFloat($('#fPressure').value)||30,
+      updatedAt: Date.now(),
+      createdAt: id ? (firefighters.find(f=>f.id===id)?.createdAt||Date.now()) : Date.now()
+    };
+    if (id) {
+      const idx = firefighters.findIndex(f=>f.id===id);
+      if(idx>=0) { firefighters[idx]=data; showToast('信息已更新','success'); }
+    } else {
+      firefighters.push(data);
+      showToast('消防员已添加','success');
+    }
+    DataStore.saveFirefighters(firefighters);
+    closeModal();
+    // Refresh table
+    firefighterDataTable.allData = DataStore.getFirefighters();
+    applyFirefighterFilters();
+  });
+}
+
+function editFirefighter(id) {
+  const f = DataStore.getFirefighters().find(ff=>ff.id===id);
+  if (f) showFirefighterModal(f);
+}
+
+function deleteFirefighter(id) {
+  const f = DataStore.getFirefighters().find(ff=>ff.id===id);
+  if (!f) return;
+  if (confirm(`确定要删除【${f.name}】的记录吗？此操作不可恢复。`)) {
+    const firefighters = DataStore.getFirefighters().filter(ff=>ff.id!==id);
+    DataStore.saveFirefighters(firefighters);
+    showToast(`${f.name} 已删除`,'success');
+    firefighterDataTable.allData = firefighters;
+    applyFirefighterFilters();
+  }
+}
+
+/* ============================================================
+   21. 任务分配 & 跨窗口监控
+   ============================================================ */
+const MONITOR_KEY = 'fr_monitor_data';
+
+function renderTasks(container) {
+  const tasks = DataStore.getTasks();
+  const firefighters = DataStore.getFirefighters();
+  const stations = DataStore.getStations();
+
+  container.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <h2 style="font-size:20px"><i class="fas fa-tasks" style="color:var(--gold-500)"></i> 任务分配</h2>
+      <button class="btn btn-primary" onclick="navigate('firefighters')"><i class="fas fa-users"></i> 去消防员列表选择</button>
+    </div>
+    <div class="glass-card-static" style="padding:0">
+      ${tasks.length === 0 ? `<div class="empty-state"><i class="fas fa-clipboard-list"></i><p>暂无任务，请从消防员列表多选人员后点击"分配任务"</p></div>` : `
+      <table class="datatable">
+        <thead><tr><th>任务名称</th><th>人数</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead>
+        <tbody>
+          ${tasks.slice().reverse().map(t => {
+            const names = t.firefighterIds.map(id=>firefighters.find(f=>f.id===id)?.name||'未知').join('、');
+            const statusBadge = t.status==='pending'?'<span class="badge badge-gold">待执行</span>':'<span class="badge badge-green">已启动</span>';
+            return `<tr>
+              <td><strong>${escapeHtml(t.title)}</strong></td>
+              <td>${t.firefighterIds.length}人</td>
+              <td>${statusBadge}</td>
+              <td>${formatDate(t.createdAt)}</td>
+              <td>
+                <button class="btn btn-xs btn-primary" onclick="openMonitor('${t.id}')"><i class="fas fa-desktop"></i> 监控</button>
+                <button class="btn btn-xs btn-danger" onclick="deleteTask('${t.id}')"><i class="fas fa-trash"></i></button>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>`}
+    </div>
+  `;
+}
+
+function assignTaskToFirefighters(ids) {
+  showModal('创建任务',
+    `<div class="form-group"><label class="form-label">任务名称</label><input class="form-input" id="taskTitle" value="任务 ${new Date().toLocaleTimeString()}" placeholder="输入任务名称"></div><p style="color:var(--text-muted);font-size:13px">已选择 ${ids.length} 名消防员</p>`,
+    `<button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn btn-primary" id="createTaskBtn">创建并打开监控</button>`
+  );
+  $('#createTaskBtn').addEventListener('click', function() {
+    const title = $('#taskTitle').value.trim() || '未命名任务';
+    const task = { id: generateId(), title, firefighterIds: ids, status: 'pending', createdAt: Date.now() };
+    const tasks = DataStore.getTasks();
+    tasks.push(task);
+    DataStore.saveTasks(tasks);
+    closeModal();
+    showToast('任务已创建','success');
+    openMonitor(task.id);
+  });
+}
+
+function openMonitor(taskId) {
+  const task = DataStore.getTasks().find(t=>t.id===taskId);
+  if (!task) return;
+
+  // Prepare monitor data
+  const firefighters = DataStore.getFirefighters().filter(f=>task.firefighterIds.includes(f.id));
+  const monitorData = { taskId: task.id, taskTitle: task.title, firefighters, timestamp: Date.now() };
+  localStorage.setItem(MONITOR_KEY, JSON.stringify(monitorData));
+
+  const w = window.open('', 'firefighterMonitor', 'width=1100,height=700,left=200,top=100');
+  if (w) {
+    w.document.write(monitorWindowHTML(monitorData));
+    w.document.close();
+    w.focus();
+  }
+
+  // Listen for storage updates to refresh monitor
+  window.addEventListener('storage', function(e) {
+    if (e.key === MONITOR_KEY && w && !w.closed) {
+      const data = JSON.parse(e.newValue||'{}');
+      w.document.body.innerHTML = '';
+      w.document.write(monitorWindowHTML(data));
+      w.document.close();
+    }
+  });
+}
+
+function deleteTask(id) {
+  if (confirm('确定删除此任务吗？')) {
+    DataStore.saveTasks(DataStore.getTasks().filter(t=>t.id!==id));
+    showToast('任务已删除','success');
+    navigate('tasks');
+  }
+}
+
+function monitorWindowHTML(data) {
+  const { taskTitle, firefighters } = data;
+  const posName = { commander:'指挥员', fighter:'战斗员', info:'信息员' };
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>任务监控 - ${escapeHtml(taskTitle)}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Helvetica Neue",Helvetica,Arial,"Microsoft Yahei",sans-serif;background:#0a1628;color:#e8e8ec;padding:24px;min-height:100vh}
+h1{text-align:center;color:#FFD100;margin-bottom:8px;font-size:22px}
+.sub{text-align:center;color:#6b7280;font-size:13px;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{padding:20px;border-radius:14px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);backdrop-filter:blur(12px)}
+.card.commander{border-left:4px solid #C41E2A}
+.card.fighter{border-left:4px solid #FFD100}
+.card.info{border-left:4px solid rgba(255,255,255,0.3)}
+.card .name{font-size:16px;font-weight:600}
+.card .role{font-size:12px;margin-bottom:8px}
+.card .stat{display:flex;justify-content:space-between;padding:4px 0;font-size:13px;color:#9ca3b0}
+.card .pressure{font-size:28px;font-weight:700;text-align:center;margin:8px 0}
+.card .pressure.low{color:#e85d63;animation:pulse 1.5s infinite}
+.card .pressure.normal{color:#34d399}
+.badge-red{background:rgba(196,30,42,0.2);color:#e85d63;padding:2px 8px;border-radius:10px;font-size:11px}
+.badge-gold{background:rgba(255,209,0,0.15);color:#ffdb33;padding:2px 8px;border-radius:10px;font-size:11px}
+.badge-green{background:rgba(16,185,129,0.2);color:#34d399;padding:2px 8px;border-radius:10px;font-size:11px}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+.footer{text-align:center;margin-top:24px;color:#6b7280;font-size:12px}
+.refresh-btn{display:block;margin:16px auto;padding:8px 20px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);color:#e8e8ec;cursor:pointer;font-size:13px}
+</style></head><body>
+<h1><i class="fas fa-fire-extinguisher"></i> ${escapeHtml(taskTitle)}</h1>
+<p class="sub">共 ${firefighters.length} 名人员 · 实时监控</p>
+<div class="grid">${firefighters.map(f=>{
+  const ppeMap={good:'<span class="badge-green">✅ 完好</span>',damaged:'<span class="badge-gold">⚠️ 破损</span>',missing:'<span class="badge-red">❌ 缺失</span>'};
+  const pClass=f.airPressure<25?'low':'normal';
+  return `<div class="card ${f.position}">
+    <div class="name">${escapeHtml(f.name)}</div>
+    <div class="role">${posName[f.position]||f.position} · ${escapeHtml(f.vehicle)}</div>
+    <div class="stat"><span>PPE</span>${ppeMap[f.ppeStatus]||f.ppeStatus}</div>
+    <div class="pressure ${pClass}">${f.airPressure.toFixed(1)} MPa</div>
+    <div class="stat"><span>血型</span>${escapeHtml(f.bloodType)}型</div>
+    <div class="stat"><span>更新</span>${formatDate(f.updatedAt)}</div>
+  </div>`;
+}).join('')}</div>
+<p class="footer">窗口保持打开以持续监控 · 在主页更新数据后将自动刷新</p>
+</body></html>`;
+}
+
+/* ============================================================
+   22. 二维码生成
+   ============================================================ */
+function renderQRCode(container) {
+  const stations = DataStore.getStations();
+  container.innerHTML = `
+    <h2 style="font-size:20px;margin-bottom:20px"><i class="fas fa-qrcode" style="color:var(--gold-500)"></i> 二维码生成</h2>
+    <div class="glass-card-static" style="padding:24px;max-width:500px;margin:0 auto;text-align:center">
+      <div class="form-group"><label class="form-label">选择队站</label><select class="form-select" id="qrStationSelect">${stations.map(s=>`<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')}</select></div>
+      <div id="qrCodeContainer" style="display:inline-block;margin:20px 0;padding:16px;background:#fff;border-radius:12px"></div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px" id="qrLabel">扫码可录入该队站消防员信息</p>
+      <button class="btn btn-primary" id="printQRBtn"><i class="fas fa-print"></i> 打印二维码</button>
+    </div>
+  `;
+
+  let qrInstance = null;
+  function genQR() {
+    const container = $('#qrCodeContainer');
+    container.innerHTML = '';
+    const stationId = $('#qrStationSelect').value;
+    const station = stations.find(s=>s.id===stationId);
+    const qrData = JSON.stringify({ stationId, stationName: station?.name, type: 'firefighter-entry' });
+    qrInstance = new QRCode(container, { text: qrData, width: 200, height: 200, colorDark:'#003D7A', colorLight:'#ffffff' });
+    $('#qrLabel').textContent = `${station?.name||''} — 扫码录入消防员信息`;
+  }
+
+  genQR();
+  $('#qrStationSelect').addEventListener('change', genQR);
+  $('#printQRBtn').addEventListener('click', () => window.print());
+}
+
+/* ============================================================
+   23. 训练管理
+   ============================================================ */
+function renderTraining(container) {
+  const records = DataStore.getTraining();
+  const firefighters = DataStore.getFirefighters();
+
+  container.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <h2 style="font-size:20px"><i class="fas fa-dumbbell" style="color:var(--gold-500)"></i> 训练管理</h2>
+      <button class="btn btn-primary" id="addTrainingBtn"><i class="fas fa-plus"></i> 新增训练记录</button>
+    </div>
+    <div class="glass-card-static" style="padding:0">
+      ${records.length === 0 ? `<div class="empty-state"><i class="fas fa-clipboard"></i><p>暂无训练记录</p></div>` : `
+      <table class="datatable">
+        <thead><tr><th>消防员</th><th>训练类型</th><th>成绩</th><th>日期</th><th>备注</th><th>操作</th></tr></thead>
+        <tbody>${records.slice().reverse().map(r=>{
+          const ff = firefighters.find(f=>f.id===r.firefighterId);
+          const typeBadge = { '体能':'badge-green', '技能':'badge-blue', '理论':'badge-gold', '综合':'badge-red' };
+          return `<tr>
+            <td><strong>${escapeHtml(ff?.name||'未知')}</strong></td>
+            <td><span class="badge ${typeBadge[r.type]||'badge-blue'}">${r.type}</span></td>
+            <td><strong style="color:${r.score>=90?'var(--green-400)':r.score>=70?'var(--gold-400)':'var(--red-400)'}">${r.score}分</strong></td>
+            <td>${r.date}</td>
+            <td>${escapeHtml(r.notes||'')}</td>
+            <td><button class="btn btn-xs btn-danger" onclick="deleteTraining('${r.id}')"><i class="fas fa-trash"></i></button></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>`}
+    </div>
+  `;
+
+  $('#addTrainingBtn').addEventListener('click', showTrainingModal);
+}
+
+function showTrainingModal() {
+  const firefighters = DataStore.getFirefighters();
+  const types = ['体能','技能','理论','综合'];
+  showModal('新增训练记录',
+    `
+      <div class="form-group"><label class="form-label">消防员 *</label><select class="form-select" id="trFirefighter">${firefighters.map(f=>`<option value="${f.id}">${escapeHtml(f.name)} - ${escapeHtml(DataStore.getStations().find(s=>s.id===f.stationId)?.name||'')}</option>`).join('')}</select></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">训练类型</label><select class="form-select" id="trType">${types.map(t=>`<option value="${t}">${t}</option>`).join('')}</select></div>
+        <div class="form-group"><label class="form-label">成绩 (0-100)</label><input class="form-input" type="number" id="trScore" value="90" min="0" max="100"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">日期</label><input class="form-input" type="date" id="trDate" value="${new Date().toISOString().split('T')[0]}"></div>
+        <div class="form-group"><label class="form-label">备注</label><input class="form-input" id="trNotes" placeholder="训练内容备注"></div>
+      </div>
+    `,
+    `<button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn btn-primary" id="saveTrainingBtn">确认添加</button>`
+  );
+
+  $('#saveTrainingBtn').addEventListener('click', function() {
+    const record = {
+      id: generateId(),
+      firefighterId: $('#trFirefighter').value,
+      type: $('#trType').value,
+      score: parseInt($('#trScore').value)||0,
+      date: $('#trDate').value,
+      notes: $('#trNotes').value.trim()
+    };
+    const training = DataStore.getTraining();
+    training.push(record);
+    DataStore.saveTraining(training);
+    closeModal();
+    showToast('训练记录已添加','success');
+    navigate('training');
+  });
+}
+
+function deleteTraining(id) {
+  if (confirm('确定删除此训练记录吗？')) {
+    DataStore.saveTraining(DataStore.getTraining().filter(t=>t.id!==id));
+    showToast('记录已删除','success');
+    navigate('training');
+  }
+}
+
+/* ============================================================
+   24. 修改密码
+   ============================================================ */
+function renderPassword(container) {
+  container.innerHTML = `
+    <h2 style="font-size:20px;margin-bottom:20px"><i class="fas fa-key" style="color:var(--gold-500)"></i> 修改密码</h2>
+    <div class="glass-card-static" style="padding:28px;max-width:440px">
+      <form id="changePwdForm">
+        <div class="form-group"><label class="form-label">当前密码</label><input class="form-input" type="password" id="oldPwd" required></div>
+        <div class="form-group"><label class="form-label">新密码</label><input class="form-input" type="password" id="newPwd" required minlength="4"></div>
+        <div class="form-group"><label class="form-label">确认新密码</label><input class="form-input" type="password" id="confirmPwd" required></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center"><i class="fas fa-save"></i> 修改密码</button>
+      </form>
+      <div id="pwdMsg" style="margin-top:12px;font-size:13px;text-align:center"></div>
+    </div>
+  `;
+
+  $('#changePwdForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const oldPwd = $('#oldPwd').value;
+    const newPwd = $('#newPwd').value;
+    const confirmPwd = $('#confirmPwd').value;
+    const session = DataStore.getSession();
+    const users = DataStore.getUsers();
+    const user = users.find(u=>u.id===session.userId);
+    const msg = $('#pwdMsg');
+
+    if (newPwd !== confirmPwd) { msg.style.color='var(--red-400)'; msg.textContent='两次输入的新密码不一致'; return; }
+    if (newPwd.length < 4) { msg.style.color='var(--red-400)'; msg.textContent='新密码至少4位'; return; }
+
+    const oldHash = await hashPassword(oldPwd);
+    if (oldHash !== user.passwordHash) { msg.style.color='var(--red-400)'; msg.textContent='当前密码错误'; return; }
+
+    user.passwordHash = await hashPassword(newPwd);
+    DataStore.saveUsers(users);
+    msg.style.color='var(--green-400)'; msg.textContent='密码修改成功！';
+    $('#oldPwd').value = $('#newPwd').value = $('#confirmPwd').value = '';
+  });
+}
+
+/* ============================================================
+   25. 登录逻辑
+   ============================================================ */
+$('#loginForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const username = $('#loginUsername').value.trim();
+  const password = $('#loginPassword').value;
+  const error = $('#loginError');
+
+  if (!username || !password) { error.textContent = '请输入用户名和密码'; return; }
+
+  const user = DataStore.findUser(username);
+  if (!user) { error.textContent = '用户名或密码错误'; return; }
+
+  const hash = await hashPassword(password);
+  if (hash !== user.passwordHash) { error.textContent = '用户名或密码错误'; return; }
+
+  DataStore.setSession({ userId: user.id, username: user.username, loginAt: Date.now() });
+  error.textContent = '';
+  navigate('dashboard');
+});
+
+/* ============================================================
+   26. 登出
+   ============================================================ */
+$('#logoutBtn').addEventListener('click', function() {
+  DataStore.setSession(null);
+  window.location.hash = 'login';
+});
+
+/* ============================================================
+   27. 移动端侧边栏
+   ============================================================ */
+$('#mobileMenuBtn').addEventListener('click', function() {
+  $('#sidebar').classList.toggle('open');
+});
+// Click main content to close sidebar on mobile
+$('#mainContent').addEventListener('click', function() {
+  $('#sidebar').classList.remove('open');
+});
+
+/* ============================================================
+   28. 启动应用
+   ============================================================ */
+(async function init() {
+  await seedData();
+  // Make functions globally accessible for onclick handlers
+  window.navigate = navigate;
+  window.editFirefighter = editFirefighter;
+  window.deleteFirefighter = deleteFirefighter;
+  window.editStation = editStation;
+  window.deleteStation = deleteStation;
+  window.viewStationQR = viewStationQR;
+  window.openMonitor = openMonitor;
+  window.deleteTask = deleteTask;
+  window.deleteTraining = deleteTraining;
+  window.showStationModal = showStationModal;
+  window.showFirefighterModal = showFirefighterModal;
+  window.showTrainingModal = showTrainingModal;
+  window.assignTaskToFirefighters = assignTaskToFirefighters;
+  window.closeModal = closeModal;
+
+  handleRoute();
+})();
+</script>
+</body>
+</html>
