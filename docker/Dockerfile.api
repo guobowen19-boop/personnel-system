@@ -14,7 +14,7 @@ COPY packages/shared/package.json packages/shared/
 COPY apps/api/package.json apps/api/
 
 # Install all dependencies (including dev deps for build)
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --no-frozen-lockfile
 
 # Copy all source code (shared is a workspace dep needed for build)
 COPY packages/shared packages/shared/
@@ -29,25 +29,37 @@ RUN cd apps/api && npx prisma generate
 # Stage 2: Production runner
 FROM node:22-alpine AS runner
 
-RUN apk add --no-cache tini curl && \
+RUN apk add --no-cache tini curl openssl openssl-dev libgcc libstdc++ && \
+    corepack enable && corepack prepare pnpm@latest --activate && \
     addgroup -g 1001 -S appgroup && \
     adduser -u 1001 -S appuser -G appgroup
 
 WORKDIR /app
 
+# Copy workspace files for pnpm install
+COPY --from=builder --chown=appuser:appgroup /app/pnpm-lock.yaml /app/pnpm-workspace.yaml /app/package.json /app/.npmrc ./
+COPY --from=builder --chown=appuser:appgroup /app/packages/shared/package.json ./packages/shared/
+COPY --from=builder --chown=appuser:appgroup /app/apps/api/package.json ./apps/api/
+
+# Ensure appuser owns the workdir and create uploads directory
+RUN chown -R appuser:appgroup /app && mkdir -p /uploads && chown appuser:appgroup /uploads
+
+# Switch to appuser before install so node_modules are writable
+USER appuser
+
+# Install production dependencies only
+RUN pnpm install --frozen-lockfile --prod
+
+# Copy prisma schema and generate client (must happen before running the app)
+COPY --from=builder --chown=appuser:appgroup /app/apps/api/prisma ./apps/api/prisma
+RUN cd apps/api && npx prisma generate
+
 # Copy built artifacts from builder
-COPY --from=builder --chown=appuser:appgroup /app/apps/api/dist ./dist
-COPY --from=builder --chown=appuser:appgroup /app/apps/api/package.json ./package.json
-COPY --from=builder --chown=appuser:appgroup /app/apps/api/prisma ./prisma
-COPY --from=builder --chown=appuser:appgroup /app/apps/api/node_modules ./node_modules
-COPY --from=builder --chown=appuser:appgroup /app/packages/shared/dist /app/packages/shared/dist
-COPY --from=builder --chown=appuser:appgroup /app/packages/shared/package.json /app/packages/shared/package.json
-COPY --from=builder --chown=appuser:appgroup /app/node_modules/.pnpm /app/node_modules/.pnpm
+COPY --from=builder --chown=appuser:appgroup /app/apps/api/dist ./apps/api/dist
+COPY --from=builder --chown=appuser:appgroup /app/packages/shared/dist ./packages/shared/dist
 
 ENV NODE_ENV=production
 ENV PORT=3000
-
-USER appuser
 
 EXPOSE 3000
 
@@ -55,4 +67,4 @@ HEALTHCHECK --interval=30s --timeout=5s --retries=3 --start-period=20s \
     CMD curl -f http://localhost:3000/api/health || exit 1
 
 ENTRYPOINT ["/sbin/tini", "--"]
-CMD ["node", "dist/main.js"]
+CMD ["node", "apps/api/dist/main.js"]
