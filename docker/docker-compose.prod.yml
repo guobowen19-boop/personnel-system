@@ -55,4 +55,6 @@ volumes:
   pgdata:
   uploads:
   certbot_www:
+    external: true
   certbot_certs:
+    external: true
