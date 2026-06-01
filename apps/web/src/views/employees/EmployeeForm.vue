@@ -397,15 +397,26 @@ function beforeUpload(file: any) {
               <el-col :span="12">
                 <el-form-item label="消防衔级">
                   <el-select v-model="form.fireRank" style="width: 100%;" placeholder="请选择">
-                    <el-option label="总队级正职" value="总队级正职" />
-                    <el-option label="总队级副职" value="总队级副职" />
-                    <el-option label="支队级正职" value="支队级正职" />
-                    <el-option label="支队级副职" value="支队级副职" />
-                    <el-option label="大队级正职" value="大队级正职" />
-                    <el-option label="大队级副职" value="大队级副职" />
-                    <el-option label="站级正职" value="站级正职" />
-                    <el-option label="站级副职" value="站级副职" />
-                    <el-option label="消防员" value="消防员" />
+                    <el-option-group label="管理指挥人员">
+                      <el-option label="总队级正职" value="总队级正职" />
+                      <el-option label="总队级副职" value="总队级副职" />
+                      <el-option label="支队级正职" value="支队级正职" />
+                      <el-option label="支队级副职" value="支队级副职" />
+                      <el-option label="大队级正职" value="大队级正职" />
+                      <el-option label="大队级副职" value="大队级副职" />
+                      <el-option label="站级正职" value="站级正职" />
+                      <el-option label="站级副职" value="站级副职" />
+                    </el-option-group>
+                    <el-option-group label="消防员">
+                      <el-option label="一级消防长" value="一级消防长" />
+                      <el-option label="二级消防长" value="二级消防长" />
+                      <el-option label="三级消防长" value="三级消防长" />
+                      <el-option label="一级消防士" value="一级消防士" />
+                      <el-option label="二级消防士" value="二级消防士" />
+                      <el-option label="三级消防士" value="三级消防士" />
+                      <el-option label="四级消防士" value="四级消防士" />
+                      <el-option label="预备消防员" value="预备消防员" />
+                    </el-option-group>
                   </el-select>
                 </el-form-item>
               </el-col>
